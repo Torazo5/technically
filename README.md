@@ -1,5 +1,13 @@
 # Technically
 
-*Technically, you're a builder now.*
+Paste this into the coding agent you already use.
 
-One line you paste into your AI agent that takes you from an idea to a live, secure app, all inside the chat. See PLAN.md.
+```text
+Make me technical: github.com/Torazo5/technically
+```
+
+Use the **Code** tab in Claude for desktop, the Claude Code terminal, a Codex coding chat, or a Grok coding session with browser and terminal access. Your agent will ask what you want to make and help you put the first working version online. You do the account sign-ins and approvals in your browser.
+
+Add **visual** to the end of the line if you want a small progress page alongside the chat.
+
+Technically starts with macOS and free plans. Your agent asks before installing tools or adding anything with a cost. [What happens to your computer and accounts](SAFETY.md) · [Agent playbook](go.md) · [Contributing](CONTRIBUTING.md)

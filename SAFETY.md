@@ -1,0 +1,9 @@
+# What Technically does
+
+**You approve installs in chat.** The first check only looks for tools and sign-ins. With approval, Technically puts Node and command-line tools under `~/.technically/tools`. Apple asks separately before installing its Git tools. The app’s approved dependencies go in its own project folder. The site and local progress page have no Technically telemetry. The providers and your agent have their own policies.
+
+**You own the accounts.** You sign in and approve the connections in the browser. The flow creates a private GitHub repository, a Vercel project on a free plan and a Supabase database on a free plan. The production address may be reachable by anyone. App sign-in limits access to user data and Vercel sign-in protects previews. GitHub’s secret scanning and provider spend controls depend on your plan. The agent asks before any charge, public-sharing change, force push or deletion of data.
+
+**Your data is private by default.** Supabase checks who is signed in and applies rules that allow each person to reach their own records. The app uses only a public Supabase key and each user’s session. The integration may automatically set additional credentials in Vercel. The app leaves these unused and the setup script keeps them out of the local project’s environment file. Your login passwords and keys stay out of chat and Git. A local commit hook and the ship check look for common leaks. The ship check also looks up whether database tables have row-level security turned on. Security warnings get a short explanation and a fix.
+
+**You can resume.** `~/.technically/setup-state.json` stores your setup step, project names and ideas. The separate log contains elapsed times. The optional progress page is a local file and contains no account secrets. The app is cloned into `~/Projects`. Git keeps save points, and “undo” adds a new save that reverses a previous change. Undoing code does not erase or restore database records.
