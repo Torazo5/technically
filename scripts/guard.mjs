@@ -6,7 +6,8 @@ const mode = process.argv[2]
 const staged = mode === '--staged'
 const quiet = { stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 32 * 1024 * 1024, timeout: 20_000 }
 const git = (...args) => execFileSync('git', args, quiet).toString()
-const warn = (code) => console.error(code)
+const warned = new Set()
+const warn = (code) => { if (!warned.has(code)) console.error(code); warned.add(code) }
 const blocked = new Set()
 const keyPattern = /sb_secret_[\w-]{12,}|(?:sk|rk)_live_[\w-]{12,}|-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----|(?:ghp_|github_pat_|gho_)[\w]{20,}|postgres(?:ql)?:\/\/[^:/@\s]+:[^@\s]+@/i
 
