@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { progressPage } from './progress-page.mjs'
 
 const folder = process.env.TECHNICALLY_HOME || join(homedir(), '.technically')
 const names = ['Resume', 'Idea', 'Computer check', 'Setup approval', 'Tools and sign-ins',
@@ -45,7 +46,7 @@ try {
       break
     case 'set':
       // Only resume metadata is stored here. Credentials and transcripts belong elsewhere.
-      if (!['idea', 'later', 'slug', 'repo', 'scope', 'project', 'ref', 'live', 'path', 'visual', 'approved'].includes(key) ||
+      if (!['idea', 'later', 'slug', 'repo', 'scope', 'project', 'ref', 'live', 'path', 'visual', 'approved', 'now', 'link', 'label'].includes(key) ||
           !value || extra !== undefined || value.length > 4000) throw Error()
       state.details[key] = value
       save(stateFile, json(state))
@@ -60,6 +61,8 @@ try {
         record.finished ??= time
       }
       state.steps[step] = record
+      // The current action belongs to one moment; the agent sets a new one when needed.
+      for (const field of ['now', 'link', 'label']) delete state.details[field]
       save(stateFile, json(state))
       // Rebuild from the canonical state so retries never duplicate timing records.
       save(logFile, json(Object.entries(state.steps)
@@ -73,29 +76,11 @@ try {
     case 'log':
       process.stdout.write(json(read(logFile, [])))
       break
-    case 'progress': {
+    case 'progress':
       error = 'ERR_PROGRESS'
-      const first = state.steps[0]?.started ?? now
-      const last = state.steps[9]?.finished
-      const seconds = Math.max(0, Math.floor(((last ?? now) - first) / 1000))
-      const rows = names.map((name, index) => {
-        const record = state.steps[index]
-        const status = record?.finished ? 'Done' : record?.started ? 'In progress' : 'Waiting'
-        return `<li>${name} <strong>${status}</strong></li>`
-      }).join('\n')
-      const reload = last ? '' : '<meta http-equiv="refresh" content="5">'
-      save('progress.html', `<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">${reload}
-<title>Technically setup</title>
-<style>body{font:1rem system-ui;max-width:35rem;margin:3rem auto;padding:0 1rem;color:#19362f;background:#f1f5ef}li{padding:.55rem;border-bottom:1px solid #b4c7be}strong{float:right}nav a{display:inline-block;margin:0 .7rem .7rem 0;padding:.5rem;color:white;background:#215347;border-radius:.3rem}</style>
-<h1>Your app setup</h1><p>Elapsed time: <output id="time">${seconds}s</output></p>
-<nav aria-label="Sign in"><a href="https://github.com/login">GitHub</a><a href="https://vercel.com/login">Vercel</a><a href="https://supabase.com/dashboard/sign-in">Supabase</a></nav>
-<ol>${rows}</ol>
-${last ? '' : `<script>const started=${first};setInterval(()=>document.getElementById('time').textContent=Math.max(0,Math.floor((Date.now()-started)/1000))+'s',1000)</script>`}
-</html>`)
+      save('progress.html', progressPage(state, now))
       console.log(join(folder, 'progress.html'))
       break
-    }
     default:
       error = 'ERR_ARGS'
       throw Error()

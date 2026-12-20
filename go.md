@@ -2,7 +2,7 @@
 
 Follow this playbook when someone pastes the Technically line. Speak their language. Keep the chat short and explain terms when asked or when a decision involves security, credentials, money, public access, data loss, or an error. Never quote provider errors or credentials. Use [errors.md](errors.md) for script codes and give one sentence and a fix. Read [SAFETY.md](SAFETY.md) before starting.
 
-Any agent can read these files. Use your coding session’s terminal and browser. If you can read files but cannot execute commands or open local pages, explain the capability needed and pick up in a coding session of the same agent. Use an agent-native multi-select when available and a numbered list otherwise. “Reply with numbers, or press Enter for my picks” is fine for service suggestions. Installs and paid actions always need an explicit yes.
+Any agent can read these files. Use your coding session’s terminal and browser. If you can read files but cannot execute commands or open local pages, explain the capability needed and pick up in a coding session of the same agent. Ask every choice with the agent’s built-in question tool when it has one: `AskUserQuestion` in Claude Code, or the equivalent clickable question or multi-select UI in Codex and Grok. Use a numbered list only when no such tool exists. “Reply with numbers, or press Enter for my picks” is fine for service suggestions. Installs and paid actions always need an explicit yes.
 
 ## 0. Resume
 
@@ -10,7 +10,7 @@ Fetch this repository’s source into a temporary folder with existing tools. If
 
 Read `~/.technically/setup-state.json` if it exists. Use `scripts/state.sh show` and resume at the first unfinished step. Keep completed resources and compare the saved names to the browser before retrying an interrupted creation. If the steps are all done, reopen that project and continue with its AGENTS.md or CLAUDE.md. Start and finish each numbered step with `scripts/state.sh start N` and `scripts/state.sh finish N`. Use `state.sh set KEY VALUE` for non-secret details like `idea`, `later`, `slug`, `approved`, `repo` (owner/name), `scope` (Vercel team slug), `project`, `ref` (Supabase project ref), `path`, and `live`. Store no tokens, passwords, or raw logs. If Node is missing, keep timestamps and decisions in chat until it’s installed, then record those times with `start N ISO_TIME` and `finish N ISO_TIME`. Steps can overlap. `scripts/state.sh log` reads the breakdown in `setup-log.json`.
 
-If the line includes “visual,” set `visual` to `yes` and run `scripts/progress.sh` after each change. Open the returned local file once. It refreshes itself and includes sign-in links. Decisions stay in chat.
+On a fresh start, before anything else, ask with the built-in question tool: “Where do you want to set up?” with the options **Here in the chat** and **In a page in my browser**. Skip the question if the line includes “visual” (browser) or the saved `visual` value answers it. For the browser, set `visual` to `yes` and run `scripts/progress.sh` after each change. Open the returned local file once; it refreshes itself. Whenever the person has something to do, set `now` to one plain sentence about it and, when there is a page to open, `link` (https only) and `label` (the button text, like “Open Vercel sign-in”). Starting or finishing a step clears them. Decisions stay in chat.
 
 ## 1. Pick the first thing to build
 
