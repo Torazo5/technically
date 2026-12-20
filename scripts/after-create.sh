@@ -20,7 +20,8 @@ if [ ! -d "$dest" ]; then
   quiet git clone -- "https://github.com/$repo.git" "$dest" || fail ERR_CLONE
 fi
 cd "$dest" 2>/dev/null || fail ERR_PROJECT
-origin=$(git remote get-url origin 2>/dev/null) || fail ERR_CLONE
+# Read the configured URL; get-url would apply any insteadOf rewrite.
+origin=$(git config --get remote.origin.url 2>/dev/null) || fail ERR_CLONE
 case "$origin" in "https://github.com/$repo"|"https://github.com/$repo.git") ;; *) fail ERR_CLONE ;; esac
 [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$(pwd -P)" ] || fail ERR_CLONE
 for file in .env .env.local .env.production .env.technically .vercel/project.json; do
@@ -66,11 +67,12 @@ if ! quiet git config --get core.hooksPath; then
 else
   printf '%s\n' ERR_HOOK >&2
 fi
+# Use the same port as the allowed auth callback. Check before the slow install.
+quiet curl -s --max-time 2 http://localhost:3000/ && fail ERR_DEV_PORT
 quiet npm install --no-fund || fail ERR_NPM_INSTALL
 printf '%s\n' "$dest"
 
-# Keep this command in its own terminal. Use the same port as the allowed auth callback.
-quiet curl -s --max-time 2 http://localhost:3000/ && fail ERR_DEV_PORT
+# Keep this command in its own terminal.
 (
   count=0
   until quiet curl --fail --max-time 2 http://localhost:3000/; do
@@ -81,6 +83,9 @@ quiet curl -s --max-time 2 http://localhost:3000/ && fail ERR_DEV_PORT
   quiet open http://localhost:3000/ || printf '%s\n' ERR_BROWSER >&2
 ) &
 browser=$!
-trap 'quiet kill "$browser"; if [ -n "${pull:-}" ]; then quiet rm -rf "$pull"; fi' EXIT
+# Run the server in the background so stopping this script also stops the server.
+npm run dev -- --port 3000 >/dev/null 2>&1 &
+dev=$!
+trap 'quiet kill "$browser" "$dev"; if [ -n "${pull:-}" ]; then quiet rm -rf "$pull"; fi' EXIT
 trap 'exit 0' HUP INT TERM
-quiet npm run dev -- --port 3000 || fail ERR_DEV
+wait "$dev" || fail ERR_DEV
