@@ -1,14 +1,14 @@
 // Renders the local setup page from setup-state.json. Every saved value is escaped.
 const steps = [
-  ['Idea', 'What you are making first'],
+  ['Where to set up', 'Chat or this page'],
   ['Computer check', 'Making sure your Mac is ready'],
   ['Setup approval', 'Your yes before anything installs'],
-  ['Tools & sign-ins', 'Connect the accounts your app will use'],
-  ['Create project', 'Private GitHub repo, Vercel project, free database'],
-  ['Local copy', 'Your app running on your Mac'],
-  ['Build & deploy', 'Your first feature, live on the internet'],
-  ['Database check', 'Sign up and confirm the app talks to its database'],
-  ['Hand-off', 'Your links and how to keep building'],
+  ['Tools', 'Git, Node and the GitHub and Vercel tools'],
+  ['GitHub', 'Where your code is saved'],
+  ['Vercel', 'Where your apps go live'],
+  ['First save point', 'Your first commit, saved privately on GitHub'],
+  ['First launch', 'Your first page, live on the internet'],
+  ["You're set up", 'Your link and what comes next'],
 ]
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -33,8 +33,7 @@ export function progressPage(state, now) {
   const first = state.steps[0]?.started ?? timing(0)?.started ?? now
   const last = timing(8)?.finished
   const describe = (i) =>
-    (i === 0 && d.idea) || (i === 2 && d.approved && `Approved: ${d.approved}`) ||
-    (i === 6 && d.live) || steps[i][1]
+    (i === 2 && d.approved && `Approved: ${d.approved}`) || (i === 7 && d.hello) || steps[i][1]
 
   const row = (i, status) => {
     const t = timing(i)
@@ -55,13 +54,14 @@ export function progressPage(state, now) {
   const rows = steps.map((_, i) => done[i] ? 'done' : i === current ? 'now' : 'next')
   const pick = (status) => rows.flatMap((s, i) => s === status ? [row(i, s)] : [])
   const count = done.filter(Boolean).length
-  const liveLink = safeLink(d.live)
-  const finished = last ? `<div class="live">🎉 Your app is live${liveLink
-    ? ` at <a href="${escape(liveLink)}" target="_blank" rel="noopener">${escape(liveLink)}</a>` : ''}.</div>` : ''
+  const hello = safeLink(d.hello)
+  const finished = last ? `<div class="live">🎉 You're set up${hello
+    ? `. Your first page: <a href="${escape(hello)}" target="_blank" rel="noopener">${escape(hello)}</a>` : ''}
+<p class="nx">Next: your first project. Your agent will ask what you want to work on.</p></div>` : ''
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">${last ? '' : '<meta http-equiv="refresh" content="5">'}
-<title>${escape(d.slug || 'Your app')} · setup</title>
+<title>Technically · setup</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#08090a;color:#f7f8f8;font:13px/1.4 Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -87,10 +87,11 @@ header .sp{flex:1}.slash{color:#62666d}
 .btn:hover{background:#6e79e0}
 .live{padding:14px 18px;border-bottom:1px solid #23252a;font-size:14px}
 .live a{color:#9ba3ff}
+.nx{margin:6px 0 0;color:#8a8f98;font-size:13px}
 footer{padding:12px 18px;color:#62666d;font-size:12px}
 @media (max-width:640px){main{margin:0;border-radius:0;border-width:0}.ds{display:none}}
 </style></head><body><main>
-<header><span>${escape(d.slug || 'Your app')}</span><span class="slash">/</span><span class="mut">Setup</span><span class="sp"></span>
+<header><span>Technically</span><span class="slash">/</span><span class="mut">Setup</span><span class="sp"></span>
 <span class="bar"><i style="width:${Math.round((count / steps.length) * 100)}%"></i></span>
 <span class="mut">${count} / ${steps.length}</span><span class="slash">·</span><span class="mut" id="elapsed">${clock((last ?? now) - first)}</span></header>
 ${finished}${group('Done', pick('done'))}${group('In progress', pick('now'))}${group('Up next', pick('next'))}

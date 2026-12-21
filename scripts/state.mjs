@@ -5,8 +5,10 @@ import { randomUUID } from 'node:crypto'
 import { progressPage } from './progress-page.mjs'
 
 const folder = process.env.TECHNICALLY_HOME || join(homedir(), '.technically')
-const names = ['Resume', 'Idea', 'Computer check', 'Setup approval', 'Tools and sign-ins',
-  'Project creation', 'Local copy', 'Build and deploy', 'Database check', 'Hand-off']
+const names = ['Resume', 'Where to set up', 'Computer check', 'Setup approval', 'Tools', 'GitHub',
+  'Vercel', 'First save point', 'First launch', "You're set up"]
+const keys = ['visual', 'approved', 'login', 'hello', 'path', 'project', 'slug', 'repo', 'scope', 'ref',
+  'live', 'idea', 'later', 'now', 'link', 'label', 'phase']
 const stateFile = 'setup-state.json'
 const logFile = 'setup-log.json'
 const [command, key, value, extra] = process.argv.slice(2)
@@ -46,8 +48,8 @@ try {
       break
     case 'set':
       // Only resume metadata is stored here. Credentials and transcripts belong elsewhere.
-      if (!['idea', 'later', 'slug', 'repo', 'scope', 'project', 'ref', 'live', 'path', 'visual', 'approved', 'now', 'link', 'label'].includes(key) ||
-          !value || extra !== undefined || value.length > 4000) throw Error()
+      if (!keys.includes(key) || !value || extra !== undefined || value.length > 4000 ||
+          (key === 'phase' && !['setup', 'building'].includes(value))) throw Error()
       state.details[key] = value
       save(stateFile, json(state))
       break
