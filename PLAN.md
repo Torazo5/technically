@@ -69,7 +69,7 @@ technically/
 │   ├── after-create.sh  clone, vercel link + env pull, .gitignore check, copy skills, npm install, run
 │   ├── guard.sh         pre-ship security checks (block / warn)
 │   ├── verify.sh        live write/read/delete against /api/setup-check
-│   ├── progress.sh      writes progress.html (visual mode)
+│   ├── progress.sh      writes progress.html (visual mode, rendered by progress-page.mjs)
 │   └── state.sh         read/write setup-state.json + setup-log.json timings
 ├── template/        Next.js (App Router) + Supabase (@supabase/ssr) + email/password login, locked down
 └── skills/          copied into every new project (SKILL.md format; mirrored in AGENTS.md)
