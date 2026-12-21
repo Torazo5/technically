@@ -2,9 +2,11 @@
 
 > *Technically, you're a builder now.*
 
-Technically is an open-source tool that turns a non-technical person who pays for an AI
-subscription (Claude, ChatGPT, Grok) into someone with a real, live, secure app, in about
-12 minutes, entirely inside their agent's chat.
+Technically is an open-source tool that takes a smart beginner with no technical background
+and sets up their Mac and accounts so they are set up exactly like a developer: Git, a GitHub
+account, the command-line tools, and the ability to launch apps. Setup takes about 10 minutes,
+entirely inside their agent's chat. Then Technically keeps teaching while it guides them through
+their first real project, and they keep using it afterwards.
 
 They paste ONE line into the agent they already have, e.g.
 
@@ -12,44 +14,59 @@ They paste ONE line into the agent they already have, e.g.
 
 and the agent does the rest by following `go.md` in this repo.
 
-Success = non-technical people get technical easily; the barrier is much lower.
+Success = non-technical people become technical easily; the barrier is much lower.
 
 ---
 
 ## Decisions (made by the owner, do not reopen)
 
-1. **Target user:** non-technical, already has an AI subscription, wants to build something.
-2. **Chat only.** Never install or even offer extra apps (no GitHub Desktop, no Cursor or other
-   editor). Everything happens in the agent chat; accounts happen in the browser. Only invisible
-   background tools (Node, git) get installed.
-3. **Never install anything without asking.** A quiet check only looks. One setup screen lists what
+1. **Target user:** a smart beginner with no technical background who already has an AI
+   subscription (Claude, ChatGPT, Grok).
+2. **Setup is the product.** The finish line of setup is "you're set up like a developer", proven
+   by doing what developers do: a first commit, a push to a private GitHub repo
+   (`hello-technically`) and a deploy of a tiny public hello page to Vercel. It does not depend on
+   having an idea.
+3. **Light setup by default, more as options.** The default is Node, Git (Apple Command Line
+   Tools), GitHub CLI and Vercel CLI, plus GitHub and Vercel accounts. The Supabase CLI and any
+   paid extras are optional choices on the same screen; paid ones are clearly flagged. The
+   database itself comes later, with the first project.
+4. **Teaching continues after setup.** During setup: one plain line per step on what is happening
+   and why, more only when asked or at a critical moment (cost, secrets, making something public,
+   deleting, something broke). During the first project: a short "What just happened" at each
+   milestone with the real technical name and why developers do it that way. `learner.md` records
+   terms they've seen so the agent doesn't over-explain. No lessons, no levels.
+5. **No AI-generated idea lists.** After setup the agent asks "What do you want to work on?" If they
+   have nothing, `find-idea` asks about their work, routines, annoyances and what they track in
+   spreadsheets or notes, reflects a real problem back and lets them choose. "Come back when
+   something bugs you" is a fine answer. `idea-to-v1` then scopes it to one sentence (rest in
+   `later.md`).
+6. **One-time setup, then a return checkup.** Pasting the line again after setup runs `checkup`
+   (tools, sign-ins, hello page, projects), fixes what's broken and asks "Start a new project or
+   keep building?" A second project reuses everything.
+7. **Chat first, optional browser page.** The first question is chat or browser page. The page is a
+   local file that shows the setup steps and sign-in buttons. Decisions always stay in chat. Never
+   install or offer extra apps (no GitHub Desktop, no editor); only background tools.
+8. **Never install anything without asking.** A quiet check only looks. One setup screen lists what
    will be installed and why; nothing installs until they say yes. Every later install (a new
-   package, a new service) gets the same one-line yes/no.
-4. **Agent-agnostic.** Works in Claude Code (desktop Code tab or CLI), Codex and Grok. The line points
-   at a Markdown playbook any agent can read. Use the agent's own question UI (multi-select) when it
-   has one; otherwise a numbered list ("reply with numbers, or enter for my picks").
-5. **Hybrid creation.** A Vercel deploy ("clone") link creates the GitHub repo from `template/`,
-   creates the Vercel project and provisions Supabase through Vercel's Supabase integration, which
-   injects the Supabase env vars for production and preview. The agent handles checks, local setup,
-   `vercel env pull`, verification, hand-off and fixes with the CLIs (vercel, supabase, gh).
-6. **Idea first.** Setup asks what they want to build, scopes it to a v1 they can ship this week
-   (rest goes in `later.md`), and ends with the first slice of THEIR idea live, not a demo.
-7. **Teaching is passive.** Explain only when asked, or at a critical moment: something risky
-   (deleting data, force push), near a secret, costs money, something broke, making something
-   public, a security problem. No lessons, no levels. `learner.md` only records terms they already
-   know so the agent stops re-explaining them.
-8. **Security behind the scenes.** Silent unless something is wrong; then one plain sentence and a
-   fix. Leaked keys and open database tables BLOCK "ship it" until fixed; everything else warns and
-   ships.
-9. **Resumable setup.** `setup-state.json` records finished steps; pasting the line again resumes.
-10. **Email:** no fixed provider. The playbook tells the agent Supabase's built-in email is for
-    testing only (very low hourly limit); the agent decides per project when to add one (e.g. Resend).
-11. **Continuity:** agents already read CLAUDE.md / AGENTS.md. `ship-it` keeps a short
-    "Where we are / Next up" section at the bottom of CLAUDE.md up to date. No greeting feature.
-12. **Free:** $0 beyond their AI subscription (GitHub, Vercel, Supabase free tiers). Anything that
-    costs money is flagged and never added without an explicit yes.
-13. **Open source**, MIT. No telemetry. Mac first (macOS); Windows later.
-14. **Never show raw errors.** Scripts print short codes (`ERR_NODE_PERMS`); `errors.md` maps each to
+   package, a new service, the Supabase CLI if skipped) gets the same yes/no.
+9. **Agent-agnostic.** Works in Claude Code (desktop Code tab or CLI), Codex and Grok. Use the
+   agent's own question tool (`AskUserQuestion` in Claude Code, multi-select where it exists);
+   a numbered list only as a fallback.
+10. **Hybrid project creation.** For a project, a Vercel deploy ("clone") link creates the private
+    GitHub repo from `template/`, the Vercel project and a Supabase database through Vercel's
+    Supabase integration. The agent handles local setup, env checks, verification and fixes with
+    the CLIs.
+11. **Security behind the scenes.** Silent unless something is wrong; then one plain sentence and a
+    fix. Leaked keys and open database tables BLOCK "ship it"; everything else warns and ships.
+12. **Resumable.** `setup-state.json` records finished steps; pasting the line again resumes.
+13. **Email:** no fixed provider. Supabase's built-in email is for testing only; the agent decides per
+    project when to add one (e.g. Resend), with approval.
+14. **Continuity:** agents already read CLAUDE.md / AGENTS.md. `ship-it` keeps "Where we are /
+    Next up" at the bottom of CLAUDE.md up to date.
+15. **Free by default:** $0 beyond their AI subscription (GitHub, Vercel, Supabase free tiers).
+    Anything that costs money is flagged and never added without an explicit yes.
+16. **Open source**, MIT. No telemetry. Mac first (macOS); Windows later.
+17. **Never show raw errors.** Scripts print short codes (`ERR_NODE_PERMS`); `errors.md` maps each to
     one plain sentence plus the fix.
 
 ---
@@ -58,63 +75,61 @@ Success = non-technical people get technical easily; the barrier is much lower.
 
 ```
 technically/
-├── README.md        landing: the one line + "paste it into your agent" (Claude Code tab / Codex / Grok)
-├── go.md            THE playbook the agent follows, step by step
-├── catalog.md       services it can add: what, when (idea keywords), effort, cost, how to connect
+├── README.md        landing: the one line + where to paste it
+├── go.md            THE playbook: Part 1 setup, Part 2 first project, Part 3 returning
+├── catalog.md       services a project can add: when, effort, cost, how to connect
 ├── errors.md        error code → one plain sentence + fix
 ├── SAFETY.md        plain-words "what this does to your computer and accounts"
 ├── scripts/         small, readable, POSIX sh or zero-dependency Node; each prints ERR_ codes
-│   ├── check.sh         detect OS, Node, git/Xcode CLT, existing logins; changes nothing
-│   ├── install.sh       install ONLY what the user approved (Node into the user folder, no sudo)
-│   ├── after-create.sh  clone, vercel link + env pull, .gitignore check, copy skills, npm install, run
+│   ├── check.sh         detect OS, Node, git/Xcode CLT, CLIs and sign-ins; changes nothing
+│   ├── install.sh       install ONLY what the user approved (user folder, no sudo)
+│   ├── hello.sh         create | save | launch the hello-technically page (setup steps 7-8)
+│   ├── doctor.sh        read-only health check for returning users (checkup)
+│   ├── after-create.sh  project: clone, vercel link + env pull, ignore checks, skills, npm install, run
 │   ├── guard.sh         pre-ship security checks (block / warn)
 │   ├── verify.sh        live write/read/delete against /api/setup-check
-│   ├── progress.sh      writes progress.html (visual mode, rendered by progress-page.mjs)
+│   ├── progress.sh      writes progress.html (browser page, rendered by progress-page.mjs)
 │   └── state.sh         read/write setup-state.json + setup-log.json timings
+├── template-hello/  index.html for the first save point and launch
 ├── template/        Next.js (App Router) + Supabase (@supabase/ssr) + email/password login, locked down
-└── skills/          copied into every new project (SKILL.md format; mirrored in AGENTS.md)
-    ├── idea-to-v1/  ship-it/  history/  undo/
-    ├── explain/  tour/  what-just-happened/
-    ├── is-this-safe/  security-check/
-    └── fix-env/  fix-paused-db/  fix-leaked-key/  fix-build/
+├── skills/          copied into every new project (SKILL.md format; mirrored in AGENTS.md)
+│   ├── find-idea/  idea-to-v1/  new-project/  ship-it/  checkup/
+│   ├── history/  undo/  explain/  tour/  what-just-happened/
+│   ├── is-this-safe/  security-check/
+│   └── fix-env/  fix-paused-db/  fix-leaked-key/  fix-build/
+└── tests/           guard.sh, state.sh, hello.sh (stubs + temp HOME, no real accounts)
 ```
 
 ---
 
 ## The flow (`go.md`)
 
-Time each step into `setup-log.json`; show the breakdown at the end. Goal: under 15 min.
+Time each setup step into `setup-log.json`; show the elapsed time at the end. Goal: ~10 min.
 
-0. **Resume check.** If `~/.technically/setup-state.json` exists, continue from the last step.
-1. **The idea.** "What do you want to build?" Run idea-to-v1: one sentence v1, the rest into `later.md`.
-2. **Quiet check** (`check.sh`): OS, Node, git, logins. Changes nothing.
-3. **One screen** (consent):
-   > **Your setup** (~6 min, $0)
-   > I need to install: Node.js (runs your app), git (save points so "undo" works; Apple shows a pop-up)
-   > You'll log in to: GitHub (where your code is saved), Vercel (puts it online). Supabase is made for you.
-   > [Go] [Tell me more]
+**Part 1: Setup** (state steps 0-9)
 
-   Already-installed tools are not listed. Idea-based extras from `catalog.md` appear as tick-boxes
-   only when the idea needs them (emails → Resend, payments → Stripe, flagged if paid).
-4. **Installs + logins in parallel.** Start installs (Xcode CLT is the slow one), meanwhile open GitHub
-   then Vercel sign-in in the browser and wait for "done". CLI logins use browser flows; never ask the
-   user to copy a token (if a one-time device code is needed, put it on the clipboard and say so).
-5. **The deploy link.** Open the Vercel clone link (template from this repo, project name pre-filled,
-   Supabase integration). User clicks Create → Add Supabase → waits for deploy → "done".
-6. **Bring it home** (`after-create.sh`): clone into `~/Projects/<name>`, `vercel link`,
-   `vercel env pull .env.local`, confirm `.env*` is gitignored BEFORE any commit, copy skills, write
-   CLAUDE.md + AGENTS.md, `npm install`, start dev server, open it in the browser.
-7. **Their first slice.** The agent builds the scoped v1 on the template (tables come with RLS
-   policies and a migration file), runs `guard.sh`, commits, pushes (Vercel redeploys).
-8. **Prove it** (`verify.sh`): hit `/api/setup-check` on the live URL (write a row to
-   `_setup_check`, read it back, delete it; then drop the table or disable the route). Show:
-   **"🎉 Your app is live at ___ and talking to your database."** plus the time.
-9. **Hand-off.** 5 lines: code saved on GitHub · live on Vercel · data in Supabase ·
-   say "ship it" to update · say "undo" or "explain ___" anytime.
-   Sign-off: *"Technically, you're a builder now."*
+0. **Resume.** Setup done → Part 3. Partly done → continue. Otherwise start.
+1. **Where to set up:** chat or browser page (saved as `visual`).
+2. **Computer check** (`check.sh`): changes nothing.
+3. **Setup approval:** one screen. Light default (missing tools only) plus optional multi-select
+   (Supabase CLI, flagged paid extras). Mentions the private repo and the public hello page.
+4. **Tools** (`install.sh` with the approved list). Apple's dialog runs in parallel with sign-ins.
+5. **GitHub:** account, `gh auth login` (browser), `gh auth setup-git`, git identity with the
+   private noreply email if missing.
+6. **Vercel:** account (sign up with GitHub), `vercel login`.
+7. **First save point** (`hello.sh create`, `hello.sh save`): first commit, private repo, push.
+8. **First launch** (`hello.sh launch`): live https URL, saved as `hello`.
+9. **You're set up:** "🎉 You're set up like a developer." + the three things they now have.
 
-Visual mode: if the line includes "visual", also open `progress.html` (a local file the scripts
-update) showing each step, login buttons and elapsed time. Never a form; decisions stay in chat.
+**Part 2: First project** (teaching milestones: project created, first local run, first table,
+first commit, first deploy, first sign-up)
+
+- What to work on (`find-idea` if needed) → scope (`idea-to-v1`) → create (`new-project`: deploy
+  link, `after-create.sh`, Supabase auth settings) → build the first slice (migrations with RLS,
+  guard) → `ship-it` → prove it (`verify.sh`, then remove the setup check) → hand-off:
+  *"Technically, you're a builder now."*
+
+**Part 3: Returning:** `checkup` (`doctor.sh`) → fix → "new project or keep building?"
 
 ---
 
@@ -144,12 +159,16 @@ short ✅ / ⚠️ list in plain words.
 
 ## Skills (copied into each project)
 
+- **find-idea** no idea yet: ask about their work, routines and annoyances; no AI idea lists.
+- **new-project** create a project with the deploy link and `after-create.sh` (points at go.md Part 2).
+- **checkup** returning user: `doctor.sh`, fix what's broken, then new project or keep building.
 - **idea-to-v1** cut the idea to one shippable thing; park the rest in `later.md`.
 - **ship-it** guard → commit with a plain message → push → wait for Vercel → "Live in ~30s"; update
   "Where we are" in CLAUDE.md.
 - **history** "what have we changed?" → plain list of recent saves.
 - **undo** "undo that" / "go back to this morning" → safe revert (never rewrites pushed history).
-- **explain / tour / what-just-happened** short, analogy first, pointing at THEIR files; only on request.
+- **explain / tour / what-just-happened** short, analogy first, pointing at THEIR files; used at
+  teaching milestones and on request.
 - **is-this-safe** one line on what a command does and how risky, before risky approvals.
 - **security-check** see above.
 - **fix-env** works locally, broken live: compare env var NAMES per environment (never print values), add missing.
@@ -171,19 +190,22 @@ user's language.
 
 ---
 
-## Definition of done (v1)
+## Definition of done (v2)
 
 - [ ] README with the one line and where to paste it.
-- [ ] `go.md` complete and agent-agnostic; `catalog.md`, `errors.md`, `SAFETY.md`.
-- [ ] All scripts, readable, `shellcheck` clean, each failure mapped to an ERR_ code.
+- [ ] `go.md` Parts 1-3 complete and agent-agnostic; `catalog.md`, `errors.md`, `SAFETY.md` match.
+- [ ] `state.mjs` uses the 10 setup step names; the progress page shows steps 1-9 and the
+      "You're set up" screen with the hello link.
+- [ ] `hello.sh` (create/save/launch, re-runnable, repo verified PRIVATE) and `template-hello/`.
+- [ ] `doctor.sh` read-only, `check.sh`-style lines.
+- [ ] Skills `find-idea`, `new-project`, `checkup` written; others updated for teaching.
+- [ ] All scripts readable, `shellcheck` clean, each failure mapped to an ERR_ code.
 - [ ] `template/` builds (`npm run build`) and passes lint; login works; RLS on; `/api/setup-check`.
-- [ ] Vercel clone link built and documented in go.md (exact URL params verified against current docs).
-- [ ] All skills written.
-- [ ] `guard.sh` tested against a fixture repo with a planted key and an RLS-less table (both blocked).
+- [ ] Vercel clone link documented in go.md Part 2 (URL params verified against current docs).
+- [ ] `tests/guard.sh`, `tests/state.sh`, `tests/hello.sh` pass with stubs and a temp HOME.
 - [ ] A dry-run of the whole flow as far as possible without real accounts; list exactly what still
       needs a human click-through with real accounts.
-- [ ] MIT LICENSE, CONTRIBUTING.md (how to add a catalog entry, error code, fix skill).
+- [x] MIT LICENSE, CONTRIBUTING.md (how to add a catalog entry, error code, fix skill).
 
-Later (not v1): Windows, nightly end-to-end run in a macOS VM, fast second project, "going public"
-checklist, free-tier usage warnings, "update technically", leave/export, "I got stuck" issue report,
-landing page + demo video.
+Later: Windows, nightly end-to-end run in a macOS VM, "going public" checklist, free-tier usage
+warnings, "update technically", leave/export, "I got stuck" issue report, landing page + demo video.

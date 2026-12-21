@@ -1,38 +1,127 @@
 # Make me technical
 
-Follow this playbook when someone pastes the Technically line. Speak their language. Keep the chat short and explain terms when asked or when a decision involves security, credentials, money, public access, data loss, or an error. Never quote provider errors or credentials. Use [errors.md](errors.md) for script codes and give one sentence and a fix. Read [SAFETY.md](SAFETY.md) before starting.
+Follow this playbook when someone pastes the Technically line. The goal: set the person up like a developer, once, then keep teaching while they build their first real project. Part 1 is setup (about 10 minutes, the same for everyone). Part 2 is their first project. Part 3 is for when they come back.
 
-Any agent can read these files. Use your coding session’s terminal and browser. If you can read files but cannot execute commands or open local pages, explain the capability needed and pick up in a coding session of the same agent. Ask every choice with the agent’s built-in question tool when it has one: `AskUserQuestion` in Claude Code, or the equivalent clickable question or multi-select UI in Codex and Grok. Use a numbered list only when no such tool exists. “Reply with numbers, or press Enter for my picks” is fine for service suggestions. Installs and paid actions always need an explicit yes.
+Speak their language. Keep the chat short. Never quote provider errors or credentials. Use [errors.md](errors.md) for script codes and give one sentence and a fix. Read [SAFETY.md](SAFETY.md) before starting.
+
+Any agent can read these files. Use your coding session’s terminal and browser. If you can read files but cannot run commands or open local pages, explain the capability needed and pick up in a coding session of the same agent.
+
+**Questions.** Ask every choice with the agent’s built-in question tool: `AskUserQuestion` in Claude Code, or the equivalent clickable question or multi-select UI in Codex and Grok. Use a numbered list only when no such tool exists (“Reply with numbers, or press Enter for my picks”). Installs and paid actions always need an explicit yes.
+
+**Teaching.** During setup, give one plain line per step: what is happening and why. Say more only when asked or at a critical moment: cost, secrets, making something public, deleting, or something broke. In Part 2, teach at each milestone (see [Teaching milestones](#teaching-milestones)).
+
+# Part 1: Setup
+
+Start and finish each step with `scripts/state.sh start N` and `scripts/state.sh finish N`. Use `scripts/state.sh set KEY VALUE` for non-secret details only: `visual`, `approved`, `login`, `hello`, `phase`, and in Part 2 `idea`, `later`, `slug`, `repo` (owner/name), `scope` (Vercel team slug), `project`, `ref` (Supabase project ref), `path`, `live`. Store no tokens, passwords or raw logs. If Node is missing, keep timestamps and decisions in chat until step 4 installs it, then record them with `start N ISO_TIME` and `finish N ISO_TIME`. Steps can overlap. `scripts/state.sh log` reads the time breakdown.
+
+**Browser page.** When `visual` is `yes`, run `scripts/progress.sh` after each state change. Open the returned local file once; it refreshes itself. If Node is missing, open it right after step 4 installs Node. Whenever the person has something to do, set `now` to one plain sentence about it and, when there is a page to open, `link` (https only) and `label` (the button text, like “Open Vercel sign-in”). Starting or finishing a step clears them. Decisions always stay in chat.
 
 ## 0. Resume
 
-Fetch this repository’s source into a temporary folder with existing tools. If Git is unavailable on macOS, use GitHub’s **Code → Download ZIP**, or fetch `https://github.com/Torazo5/technically/archive/refs/heads/main.zip` and unpack it with the Mac’s built-in tools. Verify the source is `Torazo5/technically`. A browser-only read is enough to start the conversation. Use the same trusted source revision for the scripts and skills. Export `PATH="$HOME/.technically/tools/bin:$PATH"` in shells used by this flow and set `NEXT_TELEMETRY_DISABLED=1` and `VERCEL_TELEMETRY_DISABLED=1`.
+Fetch this repository’s source into `~/.technically/source` with existing tools, replacing any older copy there. Skills and later sessions run Technically’s scripts from that folder, so it is called the Technically source. If Git is unavailable on macOS, use GitHub’s **Code → Download ZIP**, or fetch `https://github.com/Torazo5/technically/archive/refs/heads/main.zip` and unpack it with the Mac’s built-in tools. Verify the source is `Torazo5/technically`. A browser-only read is enough to start the conversation. Use the same trusted source revision for the scripts and skills. Export `PATH="$HOME/.technically/tools/bin:$PATH"` in every shell used by this flow and set `NEXT_TELEMETRY_DISABLED=1` and `VERCEL_TELEMETRY_DISABLED=1`.
 
-Read `~/.technically/setup-state.json` if it exists. Use `scripts/state.sh show` and resume at the first unfinished step. Keep completed resources and compare the saved names to the browser before retrying an interrupted creation. If the steps are all done, reopen that project and continue with its AGENTS.md or CLAUDE.md. Start and finish each numbered step with `scripts/state.sh start N` and `scripts/state.sh finish N`. Use `state.sh set KEY VALUE` for non-secret details like `idea`, `later`, `slug`, `approved`, `repo` (owner/name), `scope` (Vercel team slug), `project`, `ref` (Supabase project ref), `path`, and `live`. Store no tokens, passwords, or raw logs. If Node is missing, keep timestamps and decisions in chat until it’s installed, then record those times with `start N ISO_TIME` and `finish N ISO_TIME`. Steps can overlap. `scripts/state.sh log` reads the breakdown in `setup-log.json`.
+Read `~/.technically/setup-state.json` with `scripts/state.sh show` if it exists.
 
-On a fresh start, before anything else, ask with the built-in question tool: “Where do you want to set up?” with the options **Here in the chat** and **In a page in my browser**. Skip the question if the line includes “visual” (browser) or the saved `visual` value answers it. For the browser, set `visual` to `yes` and run `scripts/progress.sh` after each change. Open the returned local file once; it refreshes itself. Whenever the person has something to do, set `now` to one plain sentence about it and, when there is a page to open, `link` (https only) and `label` (the button text, like “Open Vercel sign-in”). Starting or finishing a step clears them. Decisions stay in chat.
+- Step 9 finished: setup is done. Go to [Part 3](#part-3-returning).
+- Some steps finished: resume at the first unfinished one. Keep anything already created and compare saved names to what exists before retrying a creation.
+- No state: set `phase` to `setup` and go to step 1.
 
-## 1. Pick the first thing to build
+## 1. Where to set up
 
-Ask “What do you want to build?” Use [idea-to-v1](skills/idea-to-v1/SKILL.md). Agree on one sentence that says who can do what this week. Save the sentence and a short list of deferred features. Write the deferred list in `later.md` when the local copy exists. Pick a lowercase slug using letters, numbers and hyphens. Look in [catalog.md](catalog.md) for integrations the first slice actually needs. Keep the project and repository names aligned.
+Ask with the built-in question tool: “Where do you want to set up?” Options: **Here in the chat** and **In a page in my browser**. Skip the question if the line includes “visual” (browser) or `visual` is already saved. Save `visual` as `yes` or `no`.
 
-## 2. Check quietly
+## 2. Computer check
 
-Run `scripts/check.sh`. It only probes the Mac, Node/npm, Git/Xcode Command Line Tools and the GitHub, Vercel and Supabase CLI sessions. No files, accounts or installs should change. An absent CLI does not mean the person lacks an account.
+Say: “I’m checking what’s already on your Mac. Nothing changes.” Run `scripts/check.sh`. It prints lines like `node ready`, `git needed`, `gh signed-in`, `vercel sign-in-needed`. It only looks. An absent CLI does not mean the person lacks an account.
 
-## 3. Ask once for setup
+## 3. Setup approval
 
-Show one screen with a rough time and $0 for free-tier use. List only missing tools and explain each in a few words. Node runs the app. Git makes save points. GitHub, Vercel and Supabase command-line tools connect the app to the person’s accounts. Include the app’s locked dependencies from `npm install`. Say that the browser will ask them to sign in to GitHub and Vercel and approve Supabase. GitHub code stays private. The Vercel production address may be reachable by anyone and the app’s sign-in protects user data. Preview copies require Vercel sign-in. Give **Go** and **Tell me more** choices. Show only relevant optional services and flag costs, including purchases such as a sender domain. Wait for an explicit yes and record exactly which installs they approved. Ask again before any later package or service installation.
+Show one screen. Rough time (about 10 minutes) and $0.
 
-## 4. Install and sign in
+**Light setup (default).** List only what is missing, a few words each:
 
-Start `scripts/install.sh --approved git` if needed so the person can approve Apple’s Command Line Tools dialog. In parallel, run the installer with the other approved tool names in dependency order, for example `scripts/install.sh --approved node gh vercel supabase`. It uses the user folder and checks release checksums for Node and GitHub CLI. Wait for Apple’s installer to finish before cloning.
+- Node: runs apps on your Mac.
+- Git (Apple’s Command Line Tools): save points for your work. Apple shows its own pop-up.
+- GitHub CLI: connects your Mac to GitHub, where your code is saved.
+- Vercel CLI: puts your apps online.
 
-Open [GitHub sign-in](https://github.com/login), then [Vercel sign-in](https://vercel.com/login). Wait for the person to finish. Use free accounts and the intended GitHub owner and Vercel scope. Run browser-based CLI sign-ins only where needed. For GitHub use `gh auth login --hostname github.com --git-protocol https --web --clipboard`, then `gh auth setup-git --hostname github.com`. For Vercel run `vercel login`. For Supabase run `supabase login` after Marketplace provisioning if needed. Keep one-time device codes out of chat. Tell the person when a code is already on their clipboard or when the CLI needs the one-time browser confirmation code entered back into its prompt. Never ask for a personal access token, password, or a session cookie.
+Also say: you’ll sign in to GitHub and Vercel in your browser (free accounts). I’ll make a tiny page called `hello-technically`, save it to a **private** GitHub repository, and put it online on Vercel. That page is **public** and holds no personal information.
 
-## 5. Open the deploy link
+**Optional (multi-select, none preselected).**
 
-Construct this exact URL with the chosen slug substituted for both instances of `my-app`. Open it and wait for the person to finish. The source URL points at the starter subdirectory, so Vercel clones that subdirectory as the new repository root.
+- Supabase CLI: database tools. Free. Otherwise I’ll ask when your first project needs a database.
+- Paid extras only when relevant, each clearly marked with its cost.
+
+With `AskUserQuestion`, ask both in one call: “Ready to set up?” (**Go** / **Tell me more**) and “Add anything?” (multi-select). Wait for an explicit yes. Save the exact approved tool names in `approved`, like `node git gh vercel`. Ask again before any later install.
+
+## 4. Tools
+
+Say: “Installing your developer tools in your user folder.” If Git was approved, start `scripts/install.sh --approved git` first so the person can click through Apple’s Command Line Tools dialog. In parallel, run the installer with the other approved tools in dependency order, for example `scripts/install.sh --approved node gh vercel supabase`. It uses the user folder, needs no admin password and checks release checksums for Node and GitHub CLI. Steps 5 and 6 can start while this runs. Wait for Apple’s installer to finish before any `git` command.
+
+## 5. GitHub
+
+Say: “GitHub is where developers save their code online.” Ask whether they have a GitHub account. Open [GitHub sign-up](https://github.com/signup) or [GitHub sign-in](https://github.com/login) and wait for “done.” Use a free account.
+
+If `check.sh` did not report `gh signed-in`, run `gh auth login --hostname github.com --git-protocol https --web --clipboard`, then `gh auth setup-git --hostname github.com`. Keep one-time device codes out of chat. Tell the person when a code is already on their clipboard. Never ask for a personal access token, password or session cookie. Save the GitHub username as `login`.
+
+Set Git’s identity only if it is missing (`git config --global user.name` and `git config --global user.email` print nothing). Get the details with `gh api user --jq '.id, .login, .name'`. Then:
+
+```sh
+git config --global user.name "NAME_OR_LOGIN"
+git config --global user.email "ID+LOGIN@users.noreply.github.com"
+```
+
+Say in one line: “Your save points are signed with a private GitHub address, so your real email stays hidden.” Keep an existing identity as it is.
+
+## 6. Vercel
+
+Say: “Vercel takes code from GitHub and puts it online.” Open [Vercel sign-up](https://vercel.com/signup) and have them choose **Continue with GitHub** and the free **Hobby** plan, or [Vercel sign-in](https://vercel.com/login) if they have an account. Wait for “done.” If `check.sh` did not report `vercel signed-in`, run `vercel login` and let the browser confirm it. Tell the person if the CLI shows a code to confirm in the browser.
+
+## 7. First save point
+
+Say: “Now you’ll do what developers do every day: save your work and back it up.”
+
+Run `scripts/hello.sh create`. It makes `~/Projects/hello-technically` with a small page and makes the first commit, “My first save point.” Teach in one line: “That save point is called a commit.” If it reports `ERR_HELLO_EXISTS`, a different folder already uses that name: ask the person before moving or renaming anything. For `ERR_GIT_IDENTITY` or `ERR_GITHUB_SIGNIN`, redo that part of step 5.
+
+Run `scripts/hello.sh save`. It creates the private GitHub repository `hello-technically` and pushes the commit. Teach in one line: “Your code now lives in a private GitHub repository, or repo. Sending it there is called a push.” Both commands are safe to re-run.
+
+## 8. First launch
+
+Say: “Launching your page on the internet. This copy is public.” Run `scripts/hello.sh launch`. It deploys the page to Vercel production and prints only the https address. Save it as `hello` and open it. Teach in one line: “Putting code online is called deploying.”
+
+## 9. You’re set up
+
+Say **“🎉 You’re set up like a developer.”** with the `hello` link and elapsed time from `scripts/state.sh log`. Then three lines:
+
+- GitHub saves your code.
+- Vercel launches your apps.
+- The tools on your Mac let you do it again any time.
+
+Finish step 9, set `phase` to `building` and go to Part 2. The browser page stays on its finished screen. Part 2 happens in the chat.
+
+# Part 2: First project
+
+Part 2 uses no numbered state steps. Save project details with `state.sh set`. Reuse everything from setup.
+
+## Teaching milestones
+
+At each milestone give a 2–3 sentence **“What just happened”**: what the step did, the real technical name, and why developers do it this way. Milestones: project created, first local run, first database table, first commit, first deploy, first sign-up. Add each term they’ve now seen to the project’s `learner.md` (terms only, no profiling or chat logs) and check it first so you don’t over-explain later. Offer [explain](skills/explain/SKILL.md) and [tour](skills/tour/SKILL.md) any time. Explain more at critical moments, as in setup.
+
+## P1. What to work on
+
+Ask: “What do you want to work on?” If they have no idea, use [find-idea](skills/find-idea/SKILL.md). Never offer AI-generated idea lists. Ask about their work, routines, annoyances and what they already track in spreadsheets or notes. Reflect a real problem back and let them choose. It is fine to say “Come back when something bugs you.”
+
+## P2. Scope it
+
+Use [idea-to-v1](skills/idea-to-v1/SKILL.md). Agree on one sentence that says who can do what this week. Save it as `idea` and a short deferred list as `later`. Write the list to `later.md` once the local copy exists. Pick a lowercase slug with letters, numbers and hyphens and save it as `slug`. Look in [catalog.md](catalog.md) for integrations the first slice actually needs. Keep the project and repository names aligned.
+
+## P3. Approve the project
+
+Use [new-project](skills/new-project/SKILL.md) for P3–P8. Show one short screen: a private GitHub repository, a Vercel project and a Supabase database, all on free plans. The production address may be reachable by anyone and the app’s sign-in protects user data. Preview copies require Vercel sign-in. List the app’s locked npm dependencies, the Supabase CLI if it is not installed (`scripts/install.sh --approved supabase`), and any catalog service the slice needs, with costs flagged. Supabase Free allows a limited number of active projects per organization; if they already have one in use, say so before creating another. Wait for an explicit yes.
+
+## P4. Open the deploy link
+
+Construct this exact URL with the slug substituted for both instances of `my-app`. Open it and wait for the person to finish. The source URL points at the starter subdirectory, so Vercel clones that subdirectory as the new repository root.
 
 ```text
 https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FTorazo5%2Ftechnically%2Ftree%2Fmain%2Ftemplate&project-name=my-app&repository-name=my-app&integration-ids=oac_VqOgBHqhEoFTPzGkPd7L0iH6
@@ -47,31 +136,33 @@ Guide the person through these browser actions and wait for “done.”
 3. In Vercel **Settings → Environment Variables**, check the names and targets only. The app needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production, Preview and Development. The older `NEXT_PUBLIC_SUPABASE_ANON_KEY` is accepted when the project has legacy keys. If Development is missing, update the resource connection targets or add only the two public values from Supabase **Connect**. The integration can attach privileged variables as well. Remove or exclude them from the app’s environments when the dashboard permits it, leave them unused if integration-managed, and never copy them into the repository or the app’s local env file. The setup script retains only validated public settings. [Supabase Marketplace environment variables](https://supabase.com/docs/guides/integrations/vercel-marketplace) · [Supabase key types](https://supabase.com/docs/guides/api/api-keys)
 4. In **Settings → Deployment Protection**, enable **Vercel Authentication** with **Standard Protection** for previews. Treat those previews as production-data access if they use the same Supabase project. Use test data and only trusted preview contributors. In GitHub **Settings → Code security**, turn on secret scanning and push protection if available for this private repo and verify Dependabot updates are enabled. The local hook covers common secret formats independently. If spending controls are available, suggest budget alerts and keep the free plan.
 
-Save the exact repo, scope, project, Supabase ref and production origin. Do not start over if Vercel already created any of them.
+Save the exact `repo`, `scope`, `project`, `ref` and production origin as `live`. Do not start over if Vercel already created any of them. Milestone: **project created**.
 
-## 6. Bring it home
+## P5. Bring it home
 
-Run `scripts/after-create.sh --approved OWNER/REPO SLUG VERCEL_PROJECT VERCEL_SCOPE` in its own terminal. It checks the repo is private, verifies the origin on resume, verifies env ignore rules before copying, links that Vercel project, pulls Development vars, retains only validated public settings in `.env.local`, copies project skills and instructions, creates a local pre-commit guard and installs the template’s approved npm dependencies. It starts Next.js on loopback and opens the local app. Keep that terminal running. If a hook already exists, preserve it and add the guard to it. Never overwrite an existing local project or `.env.local` during a retry. Write the saved deferred list to `later.md`. Create `learner.md` only as needed with terms the person already knows. Store no profiling, chat logs or credentials.
+Run `scripts/after-create.sh --approved OWNER/REPO SLUG VERCEL_PROJECT VERCEL_SCOPE` in its own terminal. It checks the repo is private, verifies the origin on resume, verifies env ignore rules before copying, links that Vercel project, pulls Development vars, retains only validated public settings in `.env.local`, copies project skills and instructions, creates a local pre-commit guard and installs the template’s approved npm dependencies. It starts Next.js on loopback and opens the local app. Keep that terminal running. If a hook already exists, preserve it and add the guard to it. Never overwrite an existing local project or `.env.local` during a retry. Save the folder as `path`. Write the deferred list to `later.md` and start `learner.md` with the terms from setup (commit, repository, push, deploy). Store no profiling, chat logs or credentials. Milestone: **first local run**.
 
-From the local repo, authenticate the Supabase CLI via browser if needed and run `supabase link --project-ref REF` using the exact ref shown in the integration. If the browser account requires a different Supabase organization, help the person navigate from Vercel **Storage → resource → Open in Supabase**. The CLI uses the user’s own credentials. Confirm the target is the database created for this app.
+From the local repo, authenticate the Supabase CLI via browser with `supabase login` if needed and run `supabase link --project-ref REF` using the exact ref shown in the integration. If the browser account requires a different Supabase organization, help the person navigate from Vercel **Storage → resource → Open in Supabase**. The CLI uses the user’s own credentials. Confirm the target is the database created for this app.
 
 Before testing Auth, in Supabase **Authentication → Sign In / Providers → Email** enable email and email confirmation, and set the minimum password to 12. Keep anonymous sign-ins off. In **Authentication → URL Configuration**, set **Site URL** to the production origin. Allow the exact production URL with `/auth/callback` and `http://localhost:3000/auth/callback`. Add exact trusted preview callbacks only if you test sign-up there. If production uses a custom domain, set server-side `APP_ORIGIN` to that HTTPS origin and redeploy. Keep the default confirmation template with its confirmation URL. Signing up and opening its confirmation link in the same browser preserves the PKCE session. The built-in mail service is for testing with a Supabase organization member’s email and a current limit of two messages per hour. Add custom SMTP only when needed, with approval. [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client) · [Default email service](https://supabase.com/docs/guides/auth/auth-smtp)
 
-## 7. Ship their first slice
+## P6. Build the first slice
 
-Build the agreed feature on the starter and iterate on the local app with the person. Use Supabase’s user session in server-side data operations and enforce row ownership in SQL. Use `supabase migration new NAME`, add an explicit RLS enable statement in the same migration as every table, give each operation the minimum grant and review the policy for both owner and other-user access. No privileged key belongs in project code, the browser or the project’s local env files.
+Build the agreed feature on the starter and iterate on the local app with the person. Use Supabase’s user session in server-side data operations and enforce row ownership in SQL. Use `supabase migration new NAME`, add an explicit RLS enable statement in the same migration as every table, give each operation the minimum grant and review the policy for both owner and other-user access. No privileged key belongs in project code, the browser or the project’s local env files. Milestone: **first database table**.
 
 Before any push run `.technically/scripts/guard.sh` from the project root. Run lint and a build, with telemetry disabled. For schema changes review `supabase db push --remote --dry-run`, then run `supabase db push --remote --skip-vault` against the confirmed new database. If an agent session cannot take the CLI confirmation, use `--yes` after the changes and target have been authorized. Get specific consent for destructive changes. Rerun the guard after applying migrations and before pushing the code. Stop for any blocker. Explain warnings with a fix and assess them without stopping the ship. For `ERR_GUARD_PUBLIC_ENV`, move the value to a server-only env name, change its consumers to run on the server, and rotate if it has already been delivered to browsers. Never move a database bypass key into the project. [Supabase CLI destinations](https://supabase.com/docs/guides/local-development/local-and-hosted-projects)
 
-In Vercel Settings, add `TECHNICALLY_SETUP_CHECK=1` to Production for the temporary check. Using [ship-it](skills/ship-it/SKILL.md), update CLAUDE.md, stage the intended changes, run the staged guard, commit and push. Wait for Vercel to deploy the new exact commit. Use the GitHub commit deployment/check and `vercel inspect DEPLOYMENT_URL --wait`; check the deployment’s commit before treating the production alias as current. Use [fix-build](skills/fix-build/SKILL.md) if needed. Verify the actual first feature too.
+## P7. Ship it
 
-## 8. Prove it
+In Vercel Settings, add `TECHNICALLY_SETUP_CHECK=1` to Production for the temporary check. Using [ship-it](skills/ship-it/SKILL.md), update CLAUDE.md, stage the intended changes, run the staged guard, commit and push. Wait for Vercel to deploy the new exact commit. Use the GitHub commit deployment/check and `vercel inspect DEPLOYMENT_URL --wait`; check the deployment’s commit before treating the production alias as current. Use [fix-build](skills/fix-build/SKILL.md) if needed. Verify the actual first feature too. Milestones: **first commit**, **first deploy**.
 
-Run `.technically/scripts/verify.sh LIVE_ORIGIN --browser` and guide the person to create a test account with their Supabase organization email. They open the confirmation email in the same browser, then try sign-out and sign-in. On the account page they click **Check database connection**. Confirm the live browser shows `{"ok":true}`. It posts to `/api/setup-check` using their session. The database writes, reads and deletes a temporary row in one transaction, under the same ownership rules as the app. For automated checks with a disposable authenticated test user, the script also posts directly when given its short-lived user access token on stdin. Keep tokens out of chat, the command line, and saved files.
+## P8. Prove it
 
-Remove `TECHNICALLY_SETUP_CHECK` from Vercel and redeploy. This disables the HTTP route on new deployments. To also disable it on older immutable deployments, generate a cleanup migration with `supabase migration new remove_setup_check`, then drop `public.technically_setup_check()` and `public._setup_check` in that order. Explain that the table holds temporary verification rows only and get consent before dropping it. Apply the migration, use the guard and ship it. Verify the current endpoint is disabled and the actual feature still works. If the browser test or deployment is incomplete, say what remains. After verification say **“🎉 Your app is live at ___ and talking to your database.”** Include elapsed time and the short breakdown from `state.sh log`.
+Run `.technically/scripts/verify.sh LIVE_ORIGIN --browser` and guide the person to create a test account with their Supabase organization email. They open the confirmation email in the same browser, then try sign-out and sign-in. On the account page they click **Check database connection**. Confirm the live browser shows `{"ok":true}`. It posts to `/api/setup-check` using their session. The database writes, reads and deletes a temporary row in one transaction, under the same ownership rules as the app. For automated checks with a disposable authenticated test user, the script also posts directly when given its short-lived user access token on stdin. Keep tokens out of chat, the command line, and saved files. Milestone: **first sign-up**.
 
-## 9. Hand off
+Remove `TECHNICALLY_SETUP_CHECK` from Vercel and redeploy. This disables the HTTP route on new deployments. To also disable it on older immutable deployments, generate a cleanup migration with `supabase migration new remove_setup_check`, then drop `public.technically_setup_check()` and `public._setup_check` in that order. Explain that the table holds temporary verification rows only and get consent before dropping it. Apply the migration, use the guard and ship it. Verify the current endpoint is disabled and the actual feature still works. If the browser test or deployment is incomplete, say what remains. After verification say **“🎉 Your app is live at ___ and talking to your database.”**
+
+## P9. Hand off
 
 Give five short lines with the person’s links and names.
 
@@ -82,3 +173,10 @@ Give five short lines with the person’s links and names.
 - Say “undo” or “explain ___” anytime.
 
 Finish with *Technically, you’re a builder now.*
+
+# Part 3: Returning
+
+When step 9 is already finished, run [checkup](skills/checkup/SKILL.md). It uses `scripts/doctor.sh` (read-only) to report tools, GitHub, Vercel and Supabase sign-ins, whether the `hello` page is reachable, and the folders in `~/Projects`. Report in plain lines. Fix what is broken, asking before any install or sign-in. Then ask: “Start a new project or keep building PROJECT?” using the saved `project`.
+
+- New project: go to [P1](#p1-what-to-work-on) with [new-project](skills/new-project/SKILL.md). No setup steps.
+- Keep building: open the saved `path` and continue with its AGENTS.md or CLAUDE.md.

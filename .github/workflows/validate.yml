@@ -34,3 +34,5 @@ jobs:
           node-version: '24'
       - run: shellcheck -x scripts/*.sh tests/*.sh
       - run: sh tests/guard.sh
+      - run: sh tests/state.sh
+      - run: sh tests/hello.sh
