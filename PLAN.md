@@ -43,9 +43,10 @@ Success = non-technical people become technical easily; the barrier is much lowe
 6. **One-time setup, then a return checkup.** Pasting the line again after setup runs `checkup`
    (tools, sign-ins, hello page, projects), fixes what's broken and asks "Start a new project or
    keep building?" A second project reuses everything.
-7. **Chat first, optional browser page.** The first question is chat or browser page. The page is a
-   local file that shows the setup steps and sign-in buttons. Decisions always stay in chat. Never
-   install or offer extra apps (no GitHub Desktop, no editor); only background tools.
+7. **The chat is the only home base.** Decisions stay in chat, with one line of progress per step.
+   The browser opens only for the GitHub sign-in, the Vercel sign-in and the live hello page: the
+   agent app's built-in browser if it has one, otherwise the default browser. Never install or
+   offer extra apps (no GitHub Desktop, no editor); only background tools.
 8. **Never install anything without asking.** A quiet check only looks. One setup screen lists what
    will be installed and why; nothing installs until they say yes. Every later install (a new
    package, a new service, the Supabase CLI if skipped) gets the same yes/no.
@@ -83,12 +84,11 @@ technically/
 ├── scripts/         small, readable, POSIX sh or zero-dependency Node; each prints ERR_ codes
 │   ├── check.sh         detect OS, Node, git/Xcode CLT, CLIs and sign-ins; changes nothing
 │   ├── install.sh       install ONLY what the user approved (user folder, no sudo)
-│   ├── hello.sh         create | save | launch the hello-technically page (setup steps 7-8)
+│   ├── hello.sh         create | save | launch the hello-technically page (setup steps 6-7)
 │   ├── doctor.sh        read-only health check for returning users (checkup)
 │   ├── after-create.sh  project: clone, vercel link + env pull, ignore checks, skills, npm install, run
 │   ├── guard.sh         pre-ship security checks (block / warn)
 │   ├── verify.sh        live write/read/delete against /api/setup-check
-│   ├── progress.sh      writes progress.html (browser page, rendered by progress-page.mjs)
 │   └── state.sh         read/write setup-state.json + setup-log.json timings
 ├── template-hello/  index.html for the first save point and launch
 ├── template/        Next.js (App Router) + Supabase (@supabase/ssr) + email/password login, locked down
@@ -106,20 +106,21 @@ technically/
 
 Time each setup step into `setup-log.json`; show the elapsed time at the end. Goal: ~10 min.
 
-**Part 1: Setup** (state steps 0-9)
+**Part 1: Setup** (state steps 0-8)
 
 0. **Resume.** Setup done → Part 3. Partly done → continue. Otherwise start.
-1. **Where to set up:** chat or browser page (saved as `visual`).
-2. **Computer check** (`check.sh`): changes nothing.
-3. **Setup approval:** one screen. Light default (missing tools only) plus optional multi-select
+1. **Computer check** (`check.sh`): changes nothing.
+2. **Setup approval:** one screen. Light default (missing tools only) plus optional multi-select
    (Supabase CLI, flagged paid extras). Mentions the private repo and the public hello page.
-4. **Tools** (`install.sh` with the approved list). Apple's dialog runs in parallel with sign-ins.
-5. **GitHub:** account, `gh auth login` (browser), `gh auth setup-git`, git identity with the
-   private noreply email if missing.
-6. **Vercel:** account (sign up with GitHub), `vercel login`.
-7. **First save point** (`hello.sh create`, `hello.sh save`): first commit, private repo, push.
-8. **First launch** (`hello.sh launch`): live https URL, saved as `hello`.
-9. **You're set up:** "🎉 You're set up like a developer." + the three things they now have.
+3. **Tools** (`install.sh` with the approved list). Apple's dialog runs in parallel with sign-ins.
+4. **GitHub:** account, `gh auth login` (browser, sign-in code copied to the clipboard),
+   `gh auth setup-git`, git identity with the private noreply email if missing.
+5. **Vercel:** account (sign up with GitHub), `vercel login`.
+6. **First save point** (`hello.sh create`, `hello.sh save`): first commit, private repo, push.
+7. **First launch** (`hello.sh launch`): the Vercel CLI deploys the page directly (it isn't connected
+   to GitHub); live https URL, saved as `hello`.
+8. **You're set up:** the live page opens, "🎉 You're set up like a developer", a short chat summary
+   (tools, GitHub, Vercel, live link), then "What do you want to work on?"
 
 **Part 2: First project** (teaching milestones: project created, first local run, first table,
 first commit, first deploy, first sign-up)
@@ -194,8 +195,8 @@ user's language.
 
 - [ ] README with the one line and where to paste it.
 - [ ] `go.md` Parts 1-3 complete and agent-agnostic; `catalog.md`, `errors.md`, `SAFETY.md` match.
-- [ ] `state.mjs` uses the 10 setup step names; the progress page shows steps 1-9 and the
-      "You're set up" screen with the hello link.
+- [ ] `state.mjs` uses the 9 setup step names and converts older state files; setup ends in chat
+      with the live hello page open.
 - [ ] `hello.sh` (create/save/launch, re-runnable, repo verified PRIVATE) and `template-hello/`.
 - [ ] `doctor.sh` read-only, `check.sh`-style lines.
 - [ ] Skills `find-idea`, `new-project`, `checkup` written; others updated for teaching.

@@ -4,17 +4,19 @@ Follow this playbook when someone pastes the Technically line. The goal: set the
 
 Speak their language. Keep the chat short. Never quote provider errors or credentials. Use [errors.md](errors.md) for script codes and give one sentence and a fix. Read [SAFETY.md](SAFETY.md) before starting.
 
-Any agent can read these files. Use your coding session’s terminal and browser. If you can read files but cannot run commands or open local pages, explain the capability needed and pick up in a coding session of the same agent.
+Any agent can read these files. Use your coding session’s terminal. If you can read files but cannot run commands, explain the capability needed and pick up in a coding session of the same agent.
 
 **Questions.** Ask every choice with the agent’s built-in question tool: `AskUserQuestion` in Claude Code, or the equivalent clickable question or multi-select UI in Codex and Grok. Use a numbered list only when no such tool exists (“Reply with numbers, or press Enter for my picks”). Installs and paid actions always need an explicit yes.
 
 **Teaching.** During setup, give one plain line per step: what is happening and why. Say more only when asked or at a critical moment: cost, secrets, making something public, deleting, or something broke. In Part 2, teach at each milestone (see [Teaching milestones](#teaching-milestones)).
 
+**Opening pages.** The chat is home base. During setup, open a page only for GitHub sign-in, Vercel sign-in and their live hello page. Use your app’s built-in browser if you have one, such as the Browser panel in Claude desktop’s Code tab or the in-app browser in Codex desktop. Otherwise, or if a page or sign-in fails there, use `open URL` for their normal browser. For each sign-in, say “Do X there, then come back here,” and wait. Check it with the CLI before moving on. Never type a password or approve a sign-in for them.
+
 # Part 1: Setup
 
-Start and finish each step with `scripts/state.sh start N` and `scripts/state.sh finish N`. Use `scripts/state.sh set KEY VALUE` for non-secret details only: `visual`, `approved`, `login`, `hello`, `phase`, and in Part 2 `idea`, `later`, `slug`, `repo` (owner/name), `scope` (Vercel team slug), `project`, `ref` (Supabase project ref), `path`, `live`. Store no tokens, passwords or raw logs. If Node is missing, keep timestamps and decisions in chat until step 4 installs it, then record them with `start N ISO_TIME` and `finish N ISO_TIME`. Steps can overlap. `scripts/state.sh log` reads the time breakdown.
+Start and finish each step with `scripts/state.sh start N` and `scripts/state.sh finish N`. Use `scripts/state.sh set KEY VALUE` for non-secret details only: `approved`, `login`, `hello`, `phase`, and in Part 2 `idea`, `later`, `slug`, `repo` (owner/name), `scope` (Vercel team slug), `project`, `ref` (Supabase project ref), `path`, `live`. Store no tokens, passwords or raw logs. If Node is missing, keep timestamps and decisions in chat until step 3 installs it, then record them with `start N ISO_TIME` and `finish N ISO_TIME`. Steps can overlap. `scripts/state.sh log` reads the time breakdown.
 
-**Browser page.** When `visual` is `yes`, run `scripts/progress.sh` after each state change. Open the returned local file once; it refreshes itself. If Node is missing, open it right after step 4 installs Node. Whenever the person has something to do, set `now` to one plain sentence about it and, when there is a page to open, `link` (https only) and `label` (the button text, like “Open Vercel sign-in”). Starting or finishing a step clears them. Decisions always stay in chat.
+**Progress.** When a step finishes, say so in one line, like “✅ 3 of 8: Tools installed.” There is no progress page.
 
 ## 0. Resume
 
@@ -22,19 +24,15 @@ Fetch this repository’s source into `~/.technically/source` with existing tool
 
 Read `~/.technically/setup-state.json` with `scripts/state.sh show` if it exists.
 
-- Step 9 finished: setup is done. Go to [Part 3](#part-3-returning).
+- Step 8 finished: setup is done. Go to [Part 3](#part-3-returning).
 - Some steps finished: resume at the first unfinished one. Keep anything already created and compare saved names to what exists before retrying a creation.
 - No state: set `phase` to `setup` and go to step 1.
 
-## 1. Where to set up
-
-Ask with the built-in question tool: “Where do you want to set up?” Options: **Here in the chat** and **In a page in my browser**. Skip the question if the line includes “visual” (browser) or `visual` is already saved. Save `visual` as `yes` or `no`.
-
-## 2. Computer check
+## 1. Computer check
 
 Say: “I’m checking what’s already on your Mac. Nothing changes.” Run `scripts/check.sh`. It prints lines like `node ready`, `git needed`, `gh signed-in`, `vercel sign-in-needed`. It only looks. An absent CLI does not mean the person lacks an account.
 
-## 3. Setup approval
+## 2. Setup approval
 
 Show one screen. Rough time (about 10 minutes) and $0.
 
@@ -54,15 +52,23 @@ Also say: you’ll sign in to GitHub and Vercel in your browser (free accounts).
 
 With `AskUserQuestion`, ask both in one call: “Ready to set up?” (**Go** / **Tell me more**) and “Add anything?” (multi-select). Wait for an explicit yes. Save the exact approved tool names in `approved`, like `node git gh vercel`. Ask again before any later install.
 
-## 4. Tools
+## 3. Tools
 
-Say: “Installing your developer tools in your user folder.” If Git was approved, start `scripts/install.sh --approved git` first so the person can click through Apple’s Command Line Tools dialog. In parallel, run the installer with the other approved tools in dependency order, for example `scripts/install.sh --approved node gh vercel supabase`. It uses the user folder, needs no admin password and checks release checksums for Node and GitHub CLI. Steps 5 and 6 can start while this runs. Wait for Apple’s installer to finish before any `git` command.
+Say: “Installing your developer tools in your user folder.” If Git was approved, start `scripts/install.sh --approved git` first so the person can click through Apple’s Command Line Tools dialog. In parallel, run the installer with the other approved tools in dependency order, for example `scripts/install.sh --approved node gh vercel supabase`. It uses the user folder, needs no admin password and checks release checksums for Node and GitHub CLI. Steps 4 and 5 can start as soon as their CLI is installed. Wait for Apple’s installer to finish before any `git` command.
 
-## 5. GitHub
+## 4. GitHub
 
-Say: “GitHub is where developers save their code online.” Ask whether they have a GitHub account. Open [GitHub sign-up](https://github.com/signup) or [GitHub sign-in](https://github.com/login) and wait for “done.” Use a free account.
+Say: “GitHub is where developers save their code online.” If `check.sh` reported `gh signed-in`, skip the sign-in. Otherwise ask whether they have a GitHub account. If not, open [GitHub sign-up](https://github.com/signup) for a free account and wait for “done.”
 
-If `check.sh` did not report `gh signed-in`, run `gh auth login --hostname github.com --git-protocol https --web --clipboard`, then `gh auth setup-git --hostname github.com`. Keep one-time device codes out of chat. Tell the person when a code is already on their clipboard. Never ask for a personal access token, password or session cookie. Save the GitHub username as `login`.
+Run the sign-in in the background and read its output:
+
+```sh
+gh auth login --hostname github.com --git-protocol https --web --clipboard </dev/null
+```
+
+It copies a one-time code to the clipboard and doesn’t open a browser itself. Once it says the code is copied, open `https://github.com/login/device` and say: “Sign in if asked, paste the code (it’s already copied), approve, then come back here.” Keep the code out of chat unless copying failed. Codes last about 15 minutes. If the command fails or the code expires, run it again for a new one.
+
+When the command finishes, check it with `gh auth status --hostname github.com`, then run `gh auth setup-git --hostname github.com`. Never ask for a personal access token, password or session cookie. Save the GitHub username as `login`.
 
 Set Git’s identity only if it is missing (`git config --global user.name` and `git config --global user.email` print nothing). Get the details with `gh api user --jq '.id, .login, .name'`. Then:
 
@@ -73,31 +79,40 @@ git config --global user.email "ID+LOGIN@users.noreply.github.com"
 
 Say in one line: “Your save points are signed with a private GitHub address, so your real email stays hidden.” Keep an existing identity as it is.
 
-## 6. Vercel
+## 5. Vercel
 
-Say: “Vercel takes code from GitHub and puts it online.” Open [Vercel sign-up](https://vercel.com/signup) and have them choose **Continue with GitHub** and the free **Hobby** plan, or [Vercel sign-in](https://vercel.com/login) if they have an account. Wait for “done.” If `check.sh` did not report `vercel signed-in`, run `vercel login` and let the browser confirm it. Tell the person if the CLI shows a code to confirm in the browser.
+Say: “Vercel puts your apps online.” If `check.sh` reported `vercel signed-in`, skip the sign-in. Otherwise ask whether they have a Vercel account. If not, open [Vercel sign-up](https://vercel.com/signup), have them choose **Continue with GitHub** and the free **Hobby** plan, and wait for “done.”
 
-## 7. First save point
+Run the sign-in in the background and read its output:
+
+```sh
+CI=1 vercel login </dev/null
+```
+
+`CI=1` stops it opening a browser itself; set it for this command only. Open the full `https://vercel.com/oauth/device?user_code=…` address it prints, which already includes the code, and say: “Sign in with GitHub if asked, approve, then come back here.” If a normal browser window opens anyway, use that one. Codes last about 10 minutes; run it again for a new one. When the command finishes, check it with `vercel whoami`.
+
+## 6. First save point
 
 Say: “Now you’ll do what developers do every day: save your work and back it up.”
 
-Run `scripts/hello.sh create`. It makes `~/Projects/hello-technically` with a small page and makes the first commit, “My first save point.” Teach in one line: “That save point is called a commit.” If it reports `ERR_HELLO_EXISTS`, a different folder already uses that name: ask the person before moving or renaming anything. For `ERR_GIT_IDENTITY` or `ERR_GITHUB_SIGNIN`, redo that part of step 5.
+Run `scripts/hello.sh create`. It makes `~/Projects/hello-technically` with a small page and makes the first commit, “My first save point.” Teach in one line: “That save point is called a commit.” If it reports `ERR_HELLO_EXISTS`, a different folder already uses that name: ask the person before moving or renaming anything. For `ERR_GIT_IDENTITY` or `ERR_GITHUB_SIGNIN`, redo that part of step 4.
 
 Run `scripts/hello.sh save`. It creates the private GitHub repository `hello-technically` and pushes the commit. Teach in one line: “Your code now lives in a private GitHub repository, or repo. Sending it there is called a push.” Both commands are safe to re-run.
 
-## 8. First launch
+## 7. First launch
 
-Say: “Launching your page on the internet. This copy is public.” Run `scripts/hello.sh launch`. It deploys the page to Vercel production and prints only the https address. Save it as `hello` and open it. Teach in one line: “Putting code online is called deploying.”
+Say: “Launching your page on the internet. This copy is public.” Run `scripts/hello.sh launch`. It deploys the page to Vercel production and prints only the https address. Save it as `hello`. Teach in one line: “Putting code online is called deploying.”
 
-## 9. You’re set up
+## 8. You’re set up
 
-Say **“🎉 You’re set up like a developer.”** with the `hello` link and elapsed time from `scripts/state.sh log`. Then three lines:
+Open the `hello` link so they see their live page. Then say **“🎉 You’re set up like a developer.”** with the elapsed time from `scripts/state.sh log` and a short summary in the chat:
 
-- GitHub saves your code.
-- Vercel launches your apps.
-- The tools on your Mac let you do it again any time.
+- Tools: what is now on their Mac.
+- GitHub: their username and the private `hello-technically` repository.
+- Vercel: signed in and ready to launch apps.
+- Live page: the `hello` link.
 
-Finish step 9, set `phase` to `building` and go to Part 2. The browser page stays on its finished screen. Part 2 happens in the chat.
+Finish step 8, set `phase` to `building` and go straight to Part 2: “What do you want to work on?”
 
 # Part 2: First project
 
@@ -176,7 +191,7 @@ Finish with *Technically, you’re a builder now.*
 
 # Part 3: Returning
 
-When step 9 is already finished, run [checkup](skills/checkup/SKILL.md). It uses `scripts/doctor.sh` (read-only) to report tools, GitHub, Vercel and Supabase sign-ins, whether the `hello` page is reachable, and the folders in `~/Projects`. Report in plain lines. Fix what is broken, asking before any install or sign-in. Then ask: “Start a new project or keep building PROJECT?” using the saved `project`.
+When step 8 is already finished, run [checkup](skills/checkup/SKILL.md). It uses `scripts/doctor.sh` (read-only) to report tools, GitHub, Vercel and Supabase sign-ins, whether the `hello` page is reachable, and the folders in `~/Projects`. Report in plain lines. Fix what is broken, asking before any install or sign-in. Then ask: “Start a new project or keep building PROJECT?” using the saved `project`.
 
 - New project: go to [P1](#p1-what-to-work-on) with [new-project](skills/new-project/SKILL.md). No setup steps.
 - Keep building: open the saved `path` and continue with its AGENTS.md or CLAUDE.md.

@@ -35,7 +35,6 @@ Share the sentence and fix, without provider output or credentials.
 | `ERR_NODE_PERMS` | The tool files could not be written in your user folder. | Check the permissions of the Technically folder and retry without administrator access. |
 | `ERR_NPM_INSTALL` | The app dependencies did not install. | Check the network and Node version and inspect the install failure privately before retrying. |
 | `ERR_OS` | This setup needs a Mac with Apple silicon or Intel. | Use an eligible Mac for this version. |
-| `ERR_PROGRESS` | The local progress page could not be saved. | Check that the Technically folder is writable, then refresh the page. |
 | `ERR_PROJECT` | The local project folder could not be prepared. | Check the path and folder permissions or choose an unused project name. |
 | `ERR_PUSH` | The save point could not be uploaded to GitHub. | Check the GitHub sign-in and connection, then run the save step again. |
 | `ERR_REPO_CREATE` | The private GitHub repository could not be created. | Check the GitHub sign-in and whether a repository with that name already exists, then retry. |
